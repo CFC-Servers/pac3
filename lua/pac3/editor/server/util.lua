@@ -28,15 +28,11 @@ function pace.PCallCriticalFunction(ply, func, ...)
 		return false
 	end
 
-	local ok, msg = xpcall(func, function(msg)
-		debug.Trace()
-	end, ...)
+	local ok = ProtectedCall(func, ...)
 
 	if ok then
-		return ok, msg
+		return ok
 	end
-
-	pac.Message("net receive error from ", ply, ": ", msg)
 
 	ply.pac_pcall_last_error = SysTime()
 
