@@ -16,6 +16,9 @@ local function find_outfits(ply)
 end
 
 pace.PCallNetReceive(net.Receive, "pac_update_playerfilter", function(len, ply)
+	local allowed = pac.RatelimitPlayer(ply, "pac_update_playerfilter", 5, 1, {"Player ", ply, " is spamming pac_update_playerfilter!"})
+	if not allowed then return end
+
 	local sizeof = net.ReadUInt(8)
 
 	if sizeof > game.MaxPlayers() then
