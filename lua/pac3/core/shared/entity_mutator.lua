@@ -71,8 +71,8 @@ function emut.MutateEntity(owner, class_name, ent, ...)
 	if SERVER then
 		if pace.IsBanned(owner) then return end
 
-		if override_enabled and owner:IsPlayer() and not emut.registered_mutators[class_name].cvar:GetBool() then
-			pac.Message(owner, "tried to set size when it's disabled")
+		if not override_enabled and owner:IsPlayer() and not emut.registered_mutators[class_name].cvar:GetBool() then
+			pac.Message(owner, " tried to use the ", class_name, " modifier while it's disabled")
 			return false
 		end
 	end
