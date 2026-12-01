@@ -11,13 +11,13 @@ local PANEL = {};
 PANEL.ClassName = "luapad"
 PANEL.Base = "Panel"
 
-surface.CreateFont("LuapadEditor", {font = "roboto mono", size = 16, weight = 400 } );
-surface.CreateFont("LuapadEditor_Bold", {font = "roboto mono", size = 16, weight = 800});
+surface.CreateFont("pace_lua_editor", {font = "roboto mono", size = 16, weight = 400 } );
+surface.CreateFont("pace_lua_editor_bold", {font = "roboto mono", size = 16, weight = 800});
 
 function PANEL:Init()
 	self:SetCursor("beam");
 
-	surface.SetFont("LuapadEditor");
+	surface.SetFont("pace_lua_editor");
 	self.FontWidth, self.FontHeight = surface.GetTextSize(" ");
 
 	self.Rows = {""};
@@ -371,7 +371,7 @@ function PANEL:PaintLine(row)
 		end
 	end
 
-	draw.SimpleText(tostring(row), "LuapadEditor", width * 3, (row - self.Scroll[1]) * height, Color(128, 128, 128, 255), TEXT_ALIGN_RIGHT)
+	draw.SimpleText(tostring(row), "pace_lua_editor", width * 3, (row - self.Scroll[1]) * height, Color(128, 128, 128, 255), TEXT_ALIGN_RIGHT)
 
 	local offset = -self.Scroll[2] + 1
 	for i,cell in ipairs(self.PaintRows[row]) do
@@ -381,18 +381,18 @@ function PANEL:PaintLine(row)
 				offset = string.len(line)
 
 				if(cell[2][2]) then
-					draw.SimpleText(line, "LuapadEditorBold", width * 3 + 6, (row - self.Scroll[1]) * height, cell[2][1])
+					draw.SimpleText(line, "pace_lua_editor_bold", width * 3 + 6, (row - self.Scroll[1]) * height, cell[2][1])
 				else
-					draw.SimpleText(line, "LuapadEditor", width * 3 + 6, (row - self.Scroll[1]) * height, cell[2][1])
+					draw.SimpleText(line, "pace_lua_editor", width * 3 + 6, (row - self.Scroll[1]) * height, cell[2][1])
 				end
 			else
 				offset = offset + string.len(cell[1])
 			end
 		else
 			if(cell[2][2]) then
-				draw.SimpleText(cell[1], "LuapadEditorBold", offset * width + width * 3 + 6, (row - self.Scroll[1]) * height, cell[2][1])
+				draw.SimpleText(cell[1], "pace_lua_editor_bold", offset * width + width * 3 + 6, (row - self.Scroll[1]) * height, cell[2][1])
 			else
-				draw.SimpleText(cell[1], "LuapadEditor", offset * width + width * 3 + 6, (row - self.Scroll[1]) * height, cell[2][1])
+				draw.SimpleText(cell[1], "pace_lua_editor", offset * width + width * 3 + 6, (row - self.Scroll[1]) * height, cell[2][1])
 			end
 
 			offset = offset + string.len(cell[1])
