@@ -123,32 +123,35 @@ function PART:SetURL(URL)
 	self.URL = URL
 end
 
+local MAX_URLS = 64
+
 function PART:SetupURLStreamsNow(URL)
 	local urls = {}
 
 	for _, url in ipairs(URL:Split(";")) do
+		if #urls >= MAX_URLS then break end
+
 		local min, max = url:match(".+%[(.-),(.-)%]")
 
 		min = tonumber(min)
 		max = tonumber(max)
 
 		if min and max then
-			for i = min, max do
-				table.insert(urls, (url:gsub("%[.-%]", i)))
+			if min == min and max == max and math.abs(min) <= 1e9 and math.abs(max) <= 1e9 then
+				min = math.floor(min)
+				max = math.floor(max)
+
+				if min <= max then
+					local limit = math.min(max, min + (MAX_URLS - #urls) - 1)
+					for i = min, limit do
+						table.insert(urls, (url:gsub("%[.-%]", i)))
+						if #urls >= MAX_URLS then break end
+					end
+				end
 			end
 		else
 			table.insert(urls, url)
 		end
-	end
-
-	if #urls >= 150 then
-		local cp = {}
-
-		for i = 1, 150 do
-			table.insert(cp, urls[i])
-		end
-
-		urls = cp
 	end
 
 	for url, streamdata in pairs(self.streams) do
