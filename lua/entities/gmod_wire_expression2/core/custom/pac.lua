@@ -1,4 +1,9 @@
-E2Lib.RegisterExtension("pac", true)
+E2Lib.RegisterExtension(
+	"pac",
+	false,
+	"Allows E2 chips to modify PAC3 part properties on entities.",
+	"Not recommended for public servers. This extension requires further security auditing before enabling."
+)
 
 util.AddNetworkString("pac_e2_setkeyvalue")
 
