@@ -9,13 +9,8 @@ pac.OwnerNames = {
 
 local function find_ent(ent, str)
 	return
-		pac.StringFind(ent:GetClass(), str) or
 		pac.StringFind(ent:GetClass(), str, true) or
-
-		(ent.GetName and pac.StringFind(ent:GetName(), str)) or
 		(ent.GetName and pac.StringFind(ent:GetName(), str, true)) or
-
-		pac.StringFind(ent:GetModel(), str) or
 		pac.StringFind(ent:GetModel(), str, true)
 end
 
