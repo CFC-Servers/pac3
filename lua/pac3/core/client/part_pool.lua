@@ -524,13 +524,6 @@ function pac.FindPartByName(owner_id, str, exclude)
 
 		for _, part in pairs(uid_parts[owner_id]) do
 			if part == exclude then continue end
-			if pac.StringFind(part:GetName(), str) then
-				return part
-			end
-		end
-
-		for _, part in pairs(uid_parts[owner_id]) do
-			if part == exclude then continue end
 			if pac.StringFind(part:GetName(), str, true) then
 				return part
 			end
