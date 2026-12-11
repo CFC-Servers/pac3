@@ -134,6 +134,7 @@ end
 function PART:GetWorldMatrix()
 	if not self.WorldMatrix or pac.FrameNumber ~= self.last_framenumber then
 		self.last_framenumber = pac.FrameNumber
+		self.WorldMatrix = self.WorldMatrix or Matrix() -- cyclic AimPart re-entry hits the cache instead of recursing
 		self.WorldMatrix = self:BuildWorldMatrix(true)
 	end
 

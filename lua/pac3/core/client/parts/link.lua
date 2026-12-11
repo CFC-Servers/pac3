@@ -45,8 +45,10 @@ function PART:SetFrom(from)
 
     local old_from_setter = from["Set" .. self.FromVariableName]
     local from_getter = from["Get" .. self.FromVariableName]
+    local busy = false -- self links / link cycles
     from["Set" .. self.FromVariableName] = function(s, v)
         old_from_setter(s, v)
+        if busy then return end
 
         local to = self:GetTo()
         if self.ToVariableName == "" then return end
@@ -55,7 +57,9 @@ function PART:SetFrom(from)
         local to_setter = to["Set" .. self.FromVariableName]
         if not to_setter then return end
 
+        busy = true
         to_setter(to, from_getter(from))
+        busy = false
     end
 end
 
