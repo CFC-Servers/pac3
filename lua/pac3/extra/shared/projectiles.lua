@@ -314,7 +314,7 @@ do -- projectile entity
 				end
 			end
 
-			local damage_radius = math.Clamp(self.part_data.DamageRadius, 0, 300)
+			local damage_radius = math.Clamp(self.part_data.DamageRadius, 0, pac_sv_projectile_max_damage_radius:GetFloat())
 
 			if self.part_data.Damage > 0 then
 				if self.part_data.DamageType == "heal" then

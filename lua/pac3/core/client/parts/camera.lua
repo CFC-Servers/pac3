@@ -20,6 +20,8 @@ for i, ply in ipairs(player.GetAll()) do
 end
 
 function PART:OnShow()
+	if self:GetPlayerOwner() ~= pac.LocalPlayer then return end
+
 	local owner = self:GetRootPart():GetOwner()
 	if not owner:IsValid() then return end
 
