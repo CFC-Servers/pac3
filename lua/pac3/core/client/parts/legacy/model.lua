@@ -451,7 +451,10 @@ do
 		pac.render_material = mat
 
 		-- Render model
-		local passCount = math_max (1, _self.Passes)
+		-- each pass is a full DrawModel call, so keep this small
+		local passCount = tonumber(_self.Passes) or 1
+		if passCount ~= passCount then passCount = 1 end
+		passCount = math_min (math_max (1, passCount), 10)
 
 		if _self.Alpha >= 1 then
 			passCount = math_min (passCount, 1)

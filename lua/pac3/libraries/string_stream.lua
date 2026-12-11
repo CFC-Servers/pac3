@@ -588,16 +588,19 @@ do
 		self:writeType( nil )
 	end
 
-	function ss_methods:readTable()
+	function ss_methods:readTable(depth)
+		depth = (depth or 0) + 1
+		if depth > 256 then error("StringStream:readTable: max depth exceeded") end
+
 		local tab = {}
 
 		while true do
-			local k = self:readType()
+			local k = self:readType(nil, depth)
 			if k == nil then
 				return tab
 			end
 
-			tab[k] = self:readType()
+			tab[k] = self:readType(nil, depth)
 		end
 	end
 
@@ -636,7 +639,7 @@ do
 		[TYPE_NIL] = function(s) return nil end,
 		[TYPE_STRING] = function(s) return s:readString() end,
 		[TYPE_NUMBER] = function(s) return s:readDouble() end,
-		[TYPE_TABLE] = function(s) return s:readTable() end,
+		[TYPE_TABLE] = function(s, depth) return s:readTable(depth) end,
 		[TYPE_BOOL] = function(s) return s:readBool() end,
 		[TYPE_VECTOR] = function(s) return s:readVector() end,
 		[TYPE_ANGLE] = function(s) return s:readAngle() end,
@@ -644,13 +647,16 @@ do
 		[TYPE_ENTITY] = function(s) return s:readEntity() end,
 	}
 
-	function ss_methods:readType( typeid )
+	function ss_methods:readType( typeid, depth )
 		typeid = typeid or self:readUInt8(8)
+
+		self.values_read = (self.values_read or 0) + 1
+		if self.values_read > 1000000 then error("StringStream:readType: max values exceeded") end
 
 		local func = read_functions[typeid]
 
 		if func then
-			return func(self)
+			return func(self, depth)
 		end
 
 		error("StringStream:readType: Couldn't read type " .. tostring(typeid))

@@ -536,12 +536,17 @@ end
 -- no need to rematch the same pattern
 local pattern_cache = {{}}
 
+-- call the string library directly rather than via methods: proxy expressions
+-- swap the shared string metatable while they run (see libraries/expression.lua)
+local string_find = string.find
+local string_lower = string.lower
+
 function pac.StringFind(a, b, simple, case_sensitive)
 	if not a or not b then return end
 
 	if simple and not case_sensitive then
-		a = a:lower()
-		b = b:lower()
+		a = string_lower(a)
+		b = string_lower(b)
 	end
 
 	pattern_cache[a] = pattern_cache[a] or {}
@@ -550,7 +555,7 @@ function pac.StringFind(a, b, simple, case_sensitive)
 		return pattern_cache[a][b]
 	end
 
-	if simple and a:find(b, nil, true) or not simple and a:find(b) then
+	if simple and string_find(a, b, nil, true) or not simple and string_find(a, b) then
 		pattern_cache[a][b] = true
 		return true
 	else

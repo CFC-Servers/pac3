@@ -81,6 +81,13 @@ function BUILDER:EntityField(name, field)
 
 		local owner = self:GetOwner()
 
+		-- speed fields feed the CreateMove hook on the local player, so only
+		-- apply them when this outfit is actually ours
+		if field == "pac_run_speed" or field == "pac_walk_speed"
+			or field == "pac_crouch_speed" or field == "pac_sprint_speed" then
+			if self:GetPlayerOwner() ~= pac.LocalPlayer then return end
+		end
+
 		if owner:IsValid() then
 			owner[field] = val
 		end

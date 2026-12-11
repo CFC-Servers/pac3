@@ -16,7 +16,7 @@ local function ADD(PART, name, default, ...)
 	PART["Set" .. name] = function(self, val)
 		self[name] = val
 
-		local ply = self:GetRootPart():GetOwner()
+		local ply = self:GetPlayerOwner()
 
 		if ply == pac.LocalPlayer then
 
@@ -94,7 +94,7 @@ function PART:GetNiceName()
 end
 
 function PART:OnShow()
-	local ent = self:GetRootPart():GetOwner()
+	local ent = self:GetPlayerOwner()
 
 	if ent:IsValid() then
 		ent.last_movement_part = self:GetUniqueID()
@@ -105,7 +105,7 @@ function PART:OnShow()
 end
 
 function PART:OnHide()
-	local ent = self:GetRootPart():GetOwner()
+	local ent = self:GetPlayerOwner()
 
 	if ent == pac.LocalPlayer and ent.last_movement_part == self:GetUniqueID() then
 		net.Start("pac_modify_movement", true)

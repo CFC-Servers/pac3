@@ -201,7 +201,11 @@ do -- owner
 
 	function PART:GetParentOwner()
 		if self.TargetEntity:IsValid() and self.TargetEntity ~= self then
-			return self.TargetEntity:GetOwner()
+			if self.getting_parent_owner then return NULL end -- cyclic TargetEntity
+			self.getting_parent_owner = true
+			local owner = self.TargetEntity:GetOwner()
+			self.getting_parent_owner = nil
+			return owner
 		end
 
 		for _, parent in ipairs(self:GetParentList()) do

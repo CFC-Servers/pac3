@@ -167,6 +167,8 @@ function PART:OnThink()
 	end
 end
 
+local MAX_PATHS = 64
+
 function PART:SetPath(path)
 	self.seq_index = 1
 	self.Path = path
@@ -174,14 +176,25 @@ function PART:SetPath(path)
 	local paths = {}
 
 	for _, path in ipairs(path:Split(";")) do
+		if #paths >= MAX_PATHS then break end
+
 		local min, max = path:match(".+%[(.-),(.-)%]")
 
 		min = tonumber(min)
 		max = tonumber(max)
 
 		if min and max then
-			for i = min, max do
-				table.insert(paths, (path:gsub("%[.-%]", i)))
+			if min == min and max == max and math.abs(min) <= 1e9 and math.abs(max) <= 1e9 then
+				min = math.floor(min)
+				max = math.floor(max)
+
+				if min <= max then
+					local limit = math.min(max, min + (MAX_PATHS - #paths) - 1)
+					for i = min, limit do
+						table.insert(paths, (path:gsub("%[.-%]", i)))
+						if #paths >= MAX_PATHS then break end
+					end
+				end
 			end
 		else
 			table.insert(paths, path)

@@ -72,31 +72,35 @@ end
 
 local function GetPlayer(target)
 	for key, ply in pairs(player.GetAll()) do
-		if ply:SteamID() == target or ply:UniqueID() == target or ply:Nick():lower():find(target:lower()) then
+		if ply:SteamID() == target or ply:UniqueID() == target or ply:Nick():lower():find(target:lower(), 1, true) then
 			return ply
 		end
 	end
 end
 
 concommand.Add("pac_ban", function(ply, cmd, args)
+	if IsValid(ply) and not ply:IsAdmin() then return end
+
 	if not next(args) then
 		pac.Message("Please provide one of the following: SteamID, UniqueID or Nick.")
 		return
 	end
 	local target = GetPlayer(args[1])
-	if (not IsValid(ply) or ply:IsAdmin()) and target then
+	if target then
 		pace.Ban(target)
 		pac.Message(ply, " banned ", target, " from PAC.")
 	end
 end)
 
 concommand.Add("pac_unban", function(ply, cmd, args)
+	if IsValid(ply) and not ply:IsAdmin() then return end
+
 	if not next(args) then
 		pac.Message("Please provide one of the following: SteamID, UniqueID or Nick.")
 		return
 	end
 	local target = GetPlayer(args[1])
-	if (not IsValid(ply) or ply:IsAdmin()) and target then
+	if target then
 		pace.Unban(target)
 		pac.Message(ply, " unbanned ", target, " from PAC.")
 	end

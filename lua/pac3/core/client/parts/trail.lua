@@ -15,6 +15,8 @@ local RealTime = RealTime
 
 local temp_color = Color(255, 255, 255)
 
+local MAX_TRAIL_POINTS = 2048
+
 function pac.DrawTrail(self, len, spc, pos, ang, mat, scr,scg,scb,sca, ecr,ecg,ecb,eca, start_size, end_size, stretch)
 	self.trail_points = self.trail_points or {}
 	local points = self.trail_points
@@ -28,8 +30,21 @@ function pac.DrawTrail(self, len, spc, pos, ang, mat, scr,scg,scb,sca, ecr,ecg,e
 
 	local time = RealTime()
 
+	-- negative/NaN duration would stop points from ever expiring, negative spacing adds one every frame
+	len = tonumber(len) or 1
+	if len ~= len then len = 1 end
+	len = math.Clamp(len, 0.01, 10)
+
+	spc = tonumber(spc) or 0.01
+	if spc ~= spc then spc = 0.01 end
+	spc = math.max(spc, 0.01)
+
 	if not points[1] or points[#points].pos:Distance(pos) > spc then
 		table_insert(points, {pos = pos * 1, life_time = time + len})
+
+		if #points > MAX_TRAIL_POINTS then
+			table_remove(points, 1)
+		end
 	end
 
 	local count = #points
@@ -59,19 +74,23 @@ function pac.DrawTrail(self, len, spc, pos, ang, mat, scr,scg,scb,sca, ecr,ecg,e
 		end
 	render_EndBeam()
 
-	if self.CenterAttraction ~= 0 then
+	if self.CenterAttraction ~= 0 and points[1] then
 		local attraction = FrameTime() * self.CenterAttraction
-		local center = Vector(0,0,0)
-		for _, data in ipairs(points) do
-			center:Zero()
-			for _, data in ipairs(points) do
-				center:Add(data.pos)
-			end
-			center:Mul(1 / #points)
-			center:Sub(data.pos)
-			center:Mul(attraction)
 
-			data.pos:Add(center)
+		-- compute the centroid once, O(n) instead of O(n^2)
+		local centroid = Vector(0,0,0)
+		for _, data in ipairs(points) do
+			centroid:Add(data.pos)
+		end
+		centroid:Mul(1 / #points)
+
+		local offset = Vector(0,0,0)
+		for _, data in ipairs(points) do
+			offset:Set(centroid)
+			offset:Sub(data.pos)
+			offset:Mul(attraction)
+
+			data.pos:Add(offset)
 		end
 	end
 
@@ -154,11 +173,13 @@ function PART:MakeMaterialUnlit()
 end
 
 function PART:OnShow()
-	self.points = {}
+	self.trail_points = {}
+	self.trail_points_motionblur = nil
 end
 
 function PART:OnHide()
-	self.points = {}
+	self.trail_points = {}
+	self.trail_points_motionblur = nil
 end
 
 function PART:OnDraw()

@@ -1904,7 +1904,8 @@ function PART:StringOperator(a, b)
 	elseif self.Operator == "not equal" then
 		return CompareBTable(a, args, function(x, y) return x ~= y end)
 	elseif self.Operator == "find" then
-		return CompareBTable(a, args, pac.StringFind)
+		-- plain, case-sensitive find; untrusted Lua patterns can freeze clients via backtracking
+		return CompareBTable(a, args, pac.StringFind, true, true)
 	elseif self.Operator == "find simple" then
 		return CompareBTable(a, args, pac.StringFind, true)
 	elseif self.Operator == "changed" then
