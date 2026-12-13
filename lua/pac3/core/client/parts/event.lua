@@ -1740,7 +1740,7 @@ function PART:fix_args()
 		local arg = args[i]
 
 		-- If missing or invalid, replace
-		if not arg or arg == "" or (typ ~= "string" and not tonumber(arg)) then
+		if not arg or (typ ~= "string" and not tonumber(arg)) then
 			local userdata = argInfo[3] and argInfo[3][i]
 			local default = userdata and userdata.default
 			local newArg = "0"
